@@ -13,6 +13,8 @@ Aviso del repaso diario del NAS (`casa-aldia`): 16 altas. `npm audit fix --packa
 - **Quedan, a propósito:** las de `react-scripts` 5 (`svgo` 1, `postcss` 7, `nth-check` 1, `serialize-javascript`,
   `webpack-dev-middleware`, `domutils`). Solo piden `--force`, que cambia de serie y rompe CRA; son de compilar y del
   servidor de desarrollo, no llegan a lo publicado. Se van si algún día se pasa el frontend de CRA a Vite.
+- `underscore` 1.13.6 lo fija `jsonpath` (dentro de react-scripts): `overrides` a 1.13.8 (19-02-2026, parche). Build en
+  verde.
 
 ## 2026-12-24 · Dependencias críticas parcheadas (aviso de casa-aldia)
 
