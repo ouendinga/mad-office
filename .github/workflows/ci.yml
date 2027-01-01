@@ -1,0 +1,79 @@
+# Las pruebas en cada subida. El despliegue (deploy/publicar.sh) no sube nada sin esto en verde (ci-verde).
+# 🔴 El repo es PÚBLICO: aquí van los runners de GitHub, nunca los de casa (el PR de un desconocido ejecutaría código
+# en el NAS).
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20 # la de backend/Dockerfile
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+        working-directory: backend
+      - run: npm test
+        working-directory: backend
+      - run: bash -n deploy/publicar.sh deploy/copia-madoffice.sh despertador/arrancar.sh tests/puerta-y-pruebas.sh
+
+  # La pila entera (Postgres, backend y frontend compilado, como en producción) con el despertador en modo de mentira:
+  # recorrido en el navegador (móvil 360 px y escritorio en el humo) y, en una segunda pila, la puerta por API.
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - name: Claves de usar y tirar para las dos pilas
+        run: |
+          claves() { printf 'DB_PASSWORD=%s\nJWT_SECRET=%s\nRUNNER_TOKEN=%s\n' "$(openssl rand -hex 16)" "$(openssl rand -hex 32)" "$(openssl rand -hex 32)"; }
+          # El reloj arranca en un lunes por la mañana: el resultado no depende del día ni de la hora de la subida.
+          { claves; printf 'ALLOW_REGISTRATION=true\nPORT=8082\nALLOWED_ORIGINS=http://localhost:8082\nCLOCK_START=2026-11-16T10:00:00+01:00\n'; } > "$RUNNER_TEMP/pruebas.env"
+          { claves; printf 'PORT=8084\nALLOWED_ORIGINS=http://localhost:8084\nGATE=on\nGATE_INSECURE_COOKIE=true\n'; } > "$RUNNER_TEMP/puerta.env"
+      - name: Levantar la pila
+        run: docker compose -p pruebas --env-file "$RUNNER_TEMP/pruebas.env" up -d --build --wait
+      - run: npm ci
+        working-directory: tests
+      - run: npx playwright install --with-deps chromium
+        working-directory: tests
+      - name: Playwright
+        run: |
+          set -a; . "$RUNNER_TEMP/pruebas.env"; set +a
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8082/api/health
+          MAD_OFFICE_URL=http://localhost:8082 node despertador/despertador.js --fake > "$RUNNER_TEMP/despertador.log" 2>&1 &
+          cd tests && BASE_URL=http://localhost:8082 npx playwright test
+      - name: Puerta, invitaciones y modo pruebas (por API)
+        run: |
+          docker compose -p pruebas --env-file "$RUNNER_TEMP/pruebas.env" down -v
+          docker compose -p puerta --env-file "$RUNNER_TEMP/puerta.env" up -d --wait
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8084/api/health
+          printf 'clave-de-prueba-123\n' | docker compose -p puerta --env-file "$RUNNER_TEMP/puerta.env" exec -T backend node src/cli.js clave
+          BASE=http://localhost:8084 bash tests/puerta-y-pruebas.sh
+      - name: Registros si algo falla
+        if: failure()
+        run: |
+          cat "$RUNNER_TEMP/despertador.log" || true
+          for p in pruebas puerta; do docker compose -p "$p" --env-file "$RUNNER_TEMP/$p.env" logs --tail 80 || true; done
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: informe-playwright
+          path: |
+            tests/playwright-report/
+            tests/test-results/
+          retention-days: 7

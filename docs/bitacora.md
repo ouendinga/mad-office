@@ -33,3 +33,14 @@ Aviso del repaso diario del NAS (`casa-aldia`): 16 altas. `npm audit fix --packa
 
 - Álvaro: «mad-office, público, ya lo dije». Queda escrito en el README para que nadie vuelva a proponer pasarlo a
   privado. Lo sensible (claves, base) no entra en el repo.
+
+## 2027-01-01 · CI en cada subida, y no se publica sin ella
+
+- `.github/workflows/ci.yml`: backend (`npm test`, 141) y e2e con la pila entera en Docker: Playwright (escenas,
+  empresas, recorrido de alta y humo de la portada en móvil 360 px y escritorio, nuevo: `tests/e2e/z-humo.spec.js`) y
+  `tests/puerta-y-pruebas.sh` contra una segunda pila con la puerta encendida. Claves al azar en cada ejecución.
+- **Runners de GitHub (`ubuntu-24.04`), no los de casa:** el repo es público y el PR de un desconocido ejecutaría
+  código en el NAS.
+- El reloj de la pila de pruebas arranca en un lunes por la mañana (`CLOCK_START`).
+- `deploy/publicar.sh` pasa `ci-verde` antes de hacer nada.
+- `deploy.yml` (manual, sin usar) sigue como estaba: no pasa por la CI.

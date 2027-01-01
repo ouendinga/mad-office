@@ -3,6 +3,8 @@
 # Antes de cambiar nada, copia de la base (dump) en /opt/mad-office/copias/.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# 🔴 CI de GitHub en verde para lo que se sube, o no se sube (sistemas/ci-verde; Álvaro, 01-01-2027).
+"${HOME}/projects/bin/ci-verde" .
 HOST="${HOST:-multica}"
 
 (cd backend && npm test >/dev/null) || { echo "Los tests del backend fallan: no publico." >&2; exit 1; }
