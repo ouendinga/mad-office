@@ -28,3 +28,8 @@ Aviso del repaso diario del NAS (`casa-aldia`): 16 altas. `npm audit fix --packa
 
 - `.github/workflows/deploy.yml` hacía `docker compose down -v`, que borra los volúmenes (la base) en cada despliegue. Ahora
   `down` a secas. Lo vio la auditoría de despliegues (`sistemas/docs/despliegue-en-caliente.md`).
+
+## 2027-01-01 — Repo público, a propósito
+
+- Álvaro: «mad-office, público, ya lo dije». Queda escrito en el README para que nadie vuelva a proponer pasarlo a
+  privado. Lo sensible (claves, base) no entra en el repo.

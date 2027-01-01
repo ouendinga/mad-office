@@ -7,6 +7,9 @@ el personaje decide si le hace caso.
 
 El diseño completo y sus decisiones están en [doc/oficina-viva.md](doc/oficina-viva.md).
 
+**El repositorio es público a propósito** (decisión de Álvaro, confirmada el 01-01-2027): no se
+pasa a privado. Lo que no debe verse (claves, datos de la base) no entra en el repo.
+
 ## Publicada
 
 <https://madoffice.alvarosolis.dev>, detrás de la contraseña común de los paneles. Cómo se
