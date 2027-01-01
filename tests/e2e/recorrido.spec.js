@@ -54,7 +54,7 @@ test('una persona nueva monta su empresa y tiene personaje en menos de 5 minutos
 
   // La oficina de SU empresa
   await expect(page.getByText('Todo lo que pasa')).toBeVisible();
-  await expect(page.getByText('Pruebas Recorrido')).toBeVisible();
+  await expect(page.locator('.office-logo')).toHaveText('Pruebas Recorrido');
   await expect(page.getByText('El sueño de esta noche')).toBeVisible();
   await page.waitForTimeout(3000);
   await page.screenshot({ path: `${SHOTS}/4-oficina.png` });
