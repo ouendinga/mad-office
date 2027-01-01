@@ -37,9 +37,9 @@ jobs:
 
             cd /app
 
-            # Build and deploy with docker compose
-            # Use -v to reset volumes when DB schema changes
-            sudo docker compose down -v
+            # Build and deploy with docker compose. Nunca `down -v`: borra los volúmenes y con ellos la base
+            # (01-01-2027, auditoría de despliegues: sistemas/docs/despliegue-en-caliente.md).
+            sudo docker compose down
             sudo docker compose build --no-cache
             sudo docker compose up -d
 

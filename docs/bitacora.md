@@ -23,3 +23,8 @@ Aviso del repaso diario del NAS (`casa-aldia`): 16 altas. `npm audit fix --packa
   mismo autor; el único script nuevo de cross-spawn es `prepare: husky`, que no corre al instalarla como dependencia) y su
   código comparado: arreglos del escapado en Windows (cross-spawn) y del almacenamiento de fragmentos vacíos (websocket-driver).
 - **Comprobado:** `npm run build` compila; sockjs y faye-websocket cargan con 0.8.3.
+
+## 2027-01-01 · El despliegue manual ya no borra la base
+
+- `.github/workflows/deploy.yml` hacía `docker compose down -v`, que borra los volúmenes (la base) en cada despliegue. Ahora
+  `down` a secas. Lo vio la auditoría de despliegues (`sistemas/docs/despliegue-en-caliente.md`).
